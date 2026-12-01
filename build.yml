@@ -1,0 +1,27 @@
+name: Build VST3
+
+# Builds the plugin on GitHub's Windows machines, so you don't need to install a compiler.
+# Push this folder to a GitHub repository, open the "Actions" tab, download the artifact.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target PocketLooper_VST3 --parallel
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketLooper-VST3-Windows
+          path: build/PocketLooper_artefacts/Release/VST3
+          if-no-files-found: error
